@@ -6,6 +6,7 @@ interface ListeningOverlayProps {
   transcript: string;
   manualMode: boolean;
   onCancel: () => void;
+  onStop: () => void;
   onManualSubmit: (text: string) => void;
 }
 
@@ -15,6 +16,7 @@ export default function ListeningOverlay({
   transcript,
   manualMode,
   onCancel,
+  onStop,
   onManualSubmit,
 }: ListeningOverlayProps) {
   const [manualText, setManualText] = useState("");
@@ -36,12 +38,20 @@ export default function ListeningOverlay({
       </div>
 
       {!manualMode && (
-        <div
-          className="text-center font-serif text-[26px] leading-[1.3] text-[#F5EFE7]"
-          style={{ textWrap: "pretty" }}
-        >
-          {transcript || "Listening…"}
-        </div>
+        <>
+          <div
+            className="text-center font-serif text-[26px] leading-[1.3] text-[#F5EFE7]"
+            style={{ textWrap: "pretty" }}
+          >
+            {transcript || "Listening…"}
+          </div>
+          <button
+            onClick={onStop}
+            className="rounded-xl bg-feed px-8 py-3 text-[14px] text-white transition-colors hover:bg-feed-hover"
+          >
+            Done speaking
+          </button>
+        </>
       )}
 
       {manualMode && (

@@ -88,6 +88,9 @@ export default function App() {
   }, [reminderAt, now]);
 
   const finalizeTranscript = useCallback((text: string) => {
+    // Guards against double-finalizing when a manual stop and the
+    // recognizer's own end/result events both fire for the same capture.
+    if (voiceStateRef.current !== "listening") return;
     const parsed = parseTranscript(text);
     if (!parsed) {
       setVoiceState("idle");
@@ -142,6 +145,16 @@ export default function App() {
     setTranscript("");
     setManualMode(false);
   }, [speech]);
+
+  // Speech recognition's automatic silence-detection isn't reliable across
+  // browsers/devices — this lets the user end capture on their own terms
+  // instead of the overlay hanging on "Listening…" indefinitely.
+  const stopVoice = useCallback(() => {
+    speech.stop();
+    const text = transcriptRef.current;
+    if (text) finalizeTranscript(text);
+    else setManualMode(true);
+  }, [speech, finalizeTranscript]);
 
   const onManualSubmit = useCallback(
     (text: string) => {
@@ -265,6 +278,7 @@ export default function App() {
             transcript={transcript}
             manualMode={manualMode}
             onCancel={cancelVoice}
+            onStop={stopVoice}
             onManualSubmit={onManualSubmit}
           />
         )}
