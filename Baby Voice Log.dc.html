@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EDE7DD;font-family:'Instrument Sans',system-ui,sans-serif}
+a{color:#C0562C}a:hover{color:#9B4322}
+@keyframes wv{0%,100%{transform:scaleY(.22)}50%{transform:scaleY(1)}}
+@keyframes pulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style></helmet>
+
+<div style="display:flex;gap:44px;align-items:flex-start;padding:52px 56px;font-family:'Instrument Sans',system-ui,sans-serif">
+
+<div style="width:250px;display:flex;flex-direction:column;gap:22px;padding-top:8px">
+  <div>
+    <div style="font-family:'Instrument Serif',serif;font-size:38px;line-height:1.05;color:#1F1C19">Voice log</div>
+    <div style="font-size:13px;line-height:1.55;color:#8A8078;margin-top:10px">Speak once, confirm the parsed card, done. Date and time are stamped automatically.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:9px">
+    <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#A8A099">Try saying</div>
+    <button onClick="{{ tryFeed }}" style="text-align:left;font:400 13px/1.45 'Instrument Sans',sans-serif;color:#1F1C19;background:#fff;border:1px solid rgba(31,28,25,.1);border-radius:12px;padding:12px 14px;cursor:pointer" style-hover="border-color:#C0562C;color:#C0562C"><b style="color:#C0562C">This is a full feed.</b> Started on left boob for ten minutes and switched to right for eight, forty mls top-up, remind me in three hours</button>
+  <button onClick="{{ tryPump }}" style="text-align:left;font:400 13px/1.45 'Instrument Sans',sans-serif;color:#1F1C19;background:#fff;border:1px solid rgba(31,28,25,.1);border-radius:12px;padding:12px 14px;cursor:pointer" style-hover="border-color:#6B5B8A;color:#6B5B8A"><b style="color:#6B5B8A">This is a breast pump.</b> Eighty mls from the left boob and sixty from the right</button>
+    <button onClick="{{ tryNappy }}" style="text-align:left;font:400 13px/1.45 'Instrument Sans',sans-serif;color:#1F1C19;background:#fff;border:1px solid rgba(31,28,25,.1);border-radius:12px;padding:12px 14px;cursor:pointer" style-hover="border-color:#4C6B57;color:#4C6B57"><b style="color:#4C6B57">This is just a nappy change.</b> One more nappy with pee and no poo</button>
+  </div>
+  <div style="font-size:12px;line-height:1.6;color:#8A8078;border-top:1px solid rgba(31,28,25,.1);padding-top:16px">The first words decide the entry type — nappy change, breast pump or full feed. Only that record's fields are asked for.</div>
+</div>
+
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" width="{{ 402 }}" height="{{ 874 }}" hint-size="402px,874px">
+<div style="height:100%;display:flex;flex-direction:column;background:#FBF7F1;position:relative;overflow:hidden;font-family:'Instrument Sans',system-ui,sans-serif;color:#1F1C19">
+
+  <div style="flex:1;overflow:auto;padding:66px 22px 8px">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <div style="font-family:'Instrument Serif',serif;font-size:30px">Today</div>
+        <div style="font-size:12.5px;color:#A8A099">{{ todayLabel }}</div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:20px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Since last feed</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:52px;line-height:1;margin-top:6px">{{ sinceFeed }}</div>
+          <div style="font-size:12.5px;color:#8A8078;margin-top:6px">{{ lastFeedDetail }}</div>
+          <div style="display:flex;gap:8px;margin-top:13px">
+            <div style="flex:1;background:#FAF2ED;border-radius:12px;padding:10px 12px">
+              <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#B5897A">Started on</div>
+              <div style="font-family:'Instrument Serif',serif;font-size:21px;line-height:1.1;color:#8A3F1F;margin-top:3px">{{ startedOn }}</div>
+            </div>
+            <div style="flex:1;background:#F3E7DF;border-radius:12px;padding:10px 12px">
+              <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#B5897A">Finished on</div>
+              <div style="font-family:'Instrument Serif',serif;font-size:21px;line-height:1.1;color:#8A3F1F;margin-top:3px">{{ finishedOn }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:20px;padding:20px;display:flex;align-items:center;gap:18px">
+        <div style="flex:none;width:88px;height:88px;border-radius:88px;background:#EDF1EA;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1;color:#3C5A4B">{{ tNappies }}</div>
+          <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7D9086;margin-top:3px">today</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:9px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#4C6B57">Nappy counter</div>
+          <div style="display:flex;gap:8px">
+            <div style="flex:1;background:#F5F7F3;border-radius:11px;padding:9px 11px">
+              <div style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1;color:#3C5A4B">{{ peeCount }}</div>
+              <div style="font-size:11.5px;color:#8A8078;margin-top:3px">pee</div>
+            </div>
+            <div style="flex:1;background:#F5F7F3;border-radius:11px;padding:9px 11px">
+              <div style="font-family:'Instrument Serif',serif;font-size:22px;line-height:1;color:#3C5A4B">{{ pooCount }}</div>
+              <div style="font-size:11.5px;color:#8A8078;margin-top:3px">poo</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#A8A099">Last one {{ sinceNappy }} ago</div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:13px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Breast timer</div>
+          <div style="font-size:12px;color:#A8A099">{{ tTotalClock }} total</div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div onClick="{{ tapLeft }}" style="flex:1;border:1.5px solid {{ leftBorder }};background:{{ leftBg }};border-radius:15px;padding:13px 14px;cursor:pointer;transition:border-color .15s,background .15s">
+            <div style="font-size:11.5px;color:#8A8078">Left</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.1;margin-top:2px">{{ tLeftClock }}</div>
+            <div style="font-size:11.5px;color:#C0562C;margin-top:4px">{{ leftLabel }}</div>
+          </div>
+          <div onClick="{{ tapRight }}" style="flex:1;border:1.5px solid {{ rightBorder }};background:{{ rightBg }};border-radius:15px;padding:13px 14px;cursor:pointer;transition:border-color .15s,background .15s">
+            <div style="font-size:11.5px;color:#8A8078">Right</div>
+            <div style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.1;margin-top:2px">{{ tRightClock }}</div>
+            <div style="font-size:11.5px;color:#C0562C;margin-top:4px">{{ rightLabel }}</div>
+          </div>
+        </div>
+        <sc-if value="{{ timerUsed }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:9px">
+            <div onClick="{{ resetTimer }}" style="padding:11px 16px;border-radius:12px;border:1px solid rgba(31,28,25,.14);font-size:13px;color:#8A8078;cursor:pointer">Reset</div>
+            <div onClick="{{ finishTimer }}" style="flex:1;text-align:center;padding:11px 0;border-radius:12px;background:#1F1C19;color:#FBF7F1;font-size:13.5px;cursor:pointer" style-hover="background:#3A342E">Finish &amp; log feed</div>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ hasReminder }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;align-items:center;gap:11px;background:#F3E7DF;border:1px solid rgba(192,86,44,.22);border-radius:16px;padding:13px 16px">
+          <div style="width:8px;height:8px;border-radius:9px;background:#C0562C;flex:none"></div>
+          <div style="font-size:13.5px;color:#8A3F1F">Top-up alert in {{ reminderIn }}</div>
+          <div style="flex:1"></div>
+          <div onClick="{{ clearReminder }}" style="font-size:12.5px;color:#B08A78;cursor:pointer">Clear</div>
+        </div>
+      </sc-if>
+
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#A8A099">Recent</div>
+        <sc-for list="{{ recent }}" as="e" hint-placeholder-count="3">
+          <div style="display:flex;gap:13px;align-items:flex-start;padding:12px 14px;background:#fff;border:1px solid rgba(31,28,25,.07);border-radius:14px">
+            <div style="width:6px;height:6px;border-radius:6px;margin-top:7px;flex:none;background:{{ e.dot }}"></div>
+            <div style="flex:1">
+              <div style="font-size:14px;line-height:1.35">{{ e.title }}</div>
+              <div style="font-size:12px;color:#8A8078;margin-top:2px">{{ e.detail }}</div>
+            </div>
+            <div style="font-size:12px;color:#A8A099;white-space:nowrap">{{ e.time }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="height:96px"></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isDay }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="font-family:'Instrument Serif',serif;font-size:30px">Daily totals</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:18px;padding:16px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Feeds</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:4px">{{ tFeeds }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:18px;padding:16px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Top-ups</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:4px">{{ tMl }}<span style="font-size:16px;color:#8A8078"> ml</span></div>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:18px;padding:16px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Breast time</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:4px">{{ tMin }}<span style="font-size:16px;color:#8A8078"> min</span></div>
+          <div style="font-size:12px;color:#8A8078;margin-top:6px">{{ tSides }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:18px;padding:16px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#6B5B8A">Pumped</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:4px">{{ tPumpMl }}<span style="font-size:16px;color:#8A8078"> ml</span></div>
+          <div style="font-size:12px;color:#8A8078;margin-top:6px">{{ tPumpSides }}</div>
+        </div>
+        <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:18px;padding:16px">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#4C6B57">Nappies</div>
+          <div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:4px">{{ tNappies }}</div>
+          <div style="font-size:12px;color:#8A8078;margin-top:6px">{{ nappySplitLine }}</div>
+        </div>
+      </div>
+
+      <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#A8A099;margin-top:4px">Timeline</div>
+      <div style="display:flex;flex-direction:column">
+        <sc-for list="{{ timeline }}" as="e" hint-placeholder-count="5">
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <div style="width:44px;font-size:12px;color:#A8A099;padding-top:14px;text-align:right;flex:none">{{ e.time }}</div>
+            <div style="width:1px;background:rgba(31,28,25,.1);align-self:stretch;position:relative;flex:none">
+              <div style="position:absolute;left:-3.5px;top:17px;width:8px;height:8px;border-radius:8px;background:{{ e.dot }}"></div>
+            </div>
+            <div style="flex:1;padding:12px 0 12px 2px">
+              <div style="font-size:14px">{{ e.title }}</div>
+              <div style="font-size:12px;color:#8A8078;margin-top:2px">{{ e.detail }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="height:96px"></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isWeek }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div style="font-family:'Instrument Serif',serif;font-size:30px">This week</div>
+
+      <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:20px;padding:18px 18px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#C0562C">Feeds per day</div>
+          <div style="font-size:12px;color:#8A8078">avg {{ avgFeeds }}</div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:9px;height:120px;margin-top:16px">
+          <sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px">
+              <div style="font-size:11px;color:#8A8078">{{ d.feeds }}</div>
+              <div style="width:100%;border-radius:6px 6px 3px 3px;background:{{ d.feedFill }};height:{{ d.feedH }}"></div>
+              <div style="font-size:11px;color:#A8A099">{{ d.day }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:20px;padding:18px 18px 14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div style="font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#4C6B57">Nappies per day</div>
+          <div style="font-size:12px;color:#8A8078">avg {{ avgNappies }}</div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:9px;height:96px;margin-top:16px">
+          <sc-for list="{{ week }}" as="d" hint-placeholder-count="7">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px">
+              <div style="font-size:11px;color:#8A8078">{{ d.nappies }}</div>
+              <div style="width:100%;border-radius:6px 6px 3px 3px;background:{{ d.nappyFill }};height:{{ d.nappyH }}"></div>
+              <div style="font-size:11px;color:#A8A099">{{ d.day }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="background:#F3EDE3;border-radius:18px;padding:16px 18px;font-size:13.5px;line-height:1.55;color:#5C544C">{{ weekNote }}</div>
+      <div style="height:96px"></div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isLog }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <div style="font-family:'Instrument Serif',serif;font-size:30px">Log book</div>
+        <div style="font-size:12.5px;color:#A8A099">{{ logCount }} entries</div>
+      </div>
+
+      <div onClick="{{ exportCsv }}" style="display:flex;align-items:center;justify-content:center;gap:9px;background:#1F1C19;color:#FBF7F1;border-radius:15px;padding:14px 0;font-size:14px;cursor:pointer" style-hover="background:#3A342E">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1v9m0 0 3.4-3.4M8 10 4.6 6.6" stroke="#FBF7F1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v2h12v-2" stroke="#FBF7F1" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Export CSV
+      </div>
+      <div style="font-size:12px;line-height:1.5;color:#8A8078;margin-top:-6px">All fields, one row per entry. Share with your midwife or open in a spreadsheet.</div>
+
+      <div style="border:1px solid rgba(31,28,25,.08);border-radius:16px;background:#fff;overflow:auto">
+        <div style="min-width:730px">
+          <div style="display:grid;grid-template-columns:70px 48px 92px 38px 38px 52px 44px 44px 52px 54px 54px 54px 54px;gap:0;padding:11px 14px;border-bottom:1px solid rgba(31,28,25,.09);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#A8A099">
+            <div>Date</div><div>Time</div><div>Type</div><div>Pee</div><div>Poo</div><div>Start</div><div>Left</div><div>Right</div><div>Finish</div><div>Top-up</div><div>Pmp L</div><div>Pmp R</div><div>Alert</div>
+          </div>
+          <sc-for list="{{ logRows }}" as="r" hint-placeholder-count="6">
+            <div style="display:grid;grid-template-columns:70px 48px 92px 38px 38px 52px 44px 44px 52px 54px 54px 54px 54px;gap:0;padding:12px 14px;border-bottom:1px solid rgba(31,28,25,.05);font-size:12.5px;align-items:center">
+              <div style="color:#8A8078">{{ r.date }}</div>
+              <div>{{ r.time }}</div>
+              <div style="color:{{ r.typeColor }}">{{ r.type }}</div>
+              <div style="color:{{ r.peeColor }}">{{ r.pee }}</div>
+              <div style="color:{{ r.pooColor }}">{{ r.poo }}</div>
+              <div style="color:#8A8078">{{ r.startedOn }}</div>
+              <div>{{ r.left }}</div>
+              <div>{{ r.right }}</div>
+              <div style="color:#8A3F1F">{{ r.finishedOn }}</div>
+              <div>{{ r.ml }}</div>
+              <div style="color:#6B5B8A">{{ r.pumpLeft }}</div>
+              <div style="color:#6B5B8A">{{ r.pumpRight }}</div>
+              <div style="color:{{ r.alertColor }}">{{ r.alert }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="height:96px"></div>
+    </div>
+    </sc-if>
+
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(to top,#FBF7F1 62%,rgba(251,247,241,0));pointer-events:none"></div>
+
+  <div style="position:absolute;left:22px;right:22px;bottom:38px;display:flex;align-items:center;gap:8px">
+    <div onClick="{{ goHome }}" style="flex:1;text-align:center;font-size:12.5px;padding:10px 0;border-radius:12px;cursor:pointer;color:{{ homeColor }};background:{{ homeBg }}">Now</div>
+    <div onClick="{{ goDay }}" style="flex:1;text-align:center;font-size:12.5px;padding:10px 0;border-radius:12px;cursor:pointer;color:{{ dayColor }};background:{{ dayBg }}">Day</div>
+    <div onClick="{{ startVoice }}" style="width:82px;height:82px;border-radius:82px;background:#C0562C;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 26px rgba(192,86,44,.34);margin-top:-24px;position:relative" style-hover="background:#A8481F">
+      <div style="position:absolute;inset:0;border-radius:82px;border:2px solid rgba(192,86,44,.5);animation:pulse 2.6s ease-out infinite"></div>
+      <svg width="26" height="34" viewBox="0 0 26 34" fill="none"><rect x="8" y="1" width="10" height="19" rx="5" fill="#fff"/><path d="M2 15a11 11 0 0 0 22 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </div>
+    <div onClick="{{ goWeek }}" style="flex:1;text-align:center;font-size:12.5px;padding:10px 0;border-radius:12px;cursor:pointer;color:{{ weekColor }};background:{{ weekBg }}">Week</div>
+    <div onClick="{{ goLog }}" style="flex:1;text-align:center;font-size:12.5px;padding:10px 0;border-radius:12px;cursor:pointer;color:{{ logColor }};background:{{ logBg }}">Log</div>
+  </div>
+
+  <sc-if value="{{ isListening }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:#1F1C19;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 40px;z-index:70">
+      <div style="display:flex;align-items:flex-end;gap:7px;height:64px">
+        <div style="width:7px;height:64px;border-radius:7px;background:#E2794C;animation:wv .9s ease-in-out infinite"></div>
+        <div style="width:7px;height:64px;border-radius:7px;background:#E2794C;animation:wv .9s ease-in-out .12s infinite"></div>
+        <div style="width:7px;height:64px;border-radius:7px;background:#F0A57F;animation:wv .9s ease-in-out .24s infinite"></div>
+        <div style="width:7px;height:64px;border-radius:7px;background:#E2794C;animation:wv .9s ease-in-out .36s infinite"></div>
+        <div style="width:7px;height:64px;border-radius:7px;background:#E2794C;animation:wv .9s ease-in-out .48s infinite"></div>
+      </div>
+      <div style="font-family:'Instrument Serif',serif;font-size:26px;line-height:1.3;color:#F5EFE7;text-align:center;text-wrap:pretty">{{ transcript }}</div>
+      <div onClick="{{ cancelVoice }}" style="font-size:13px;color:#8A8078;cursor:pointer;padding:10px 20px">Cancel</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isDraft }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(31,28,25,.42);display:flex;align-items:flex-end;z-index:80">
+      <div style="width:100%;background:#FBF7F1;border-radius:28px 28px 0 0;padding:26px 22px 40px;display:flex;flex-direction:column;gap:16px;animation:rise .28s ease-out">
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:9px">
+            <div style="width:9px;height:9px;border-radius:9px;background:{{ draftColor }}"></div>
+            <div style="font-family:'Instrument Serif',serif;font-size:26px">{{ draftTitle }}</div>
+          </div>
+          <div style="font-size:12.5px;color:#A8A099">{{ stampLabel }}</div>
+        </div>
+        <div style="font-size:13px;line-height:1.5;color:#8A8078;font-style:italic">“{{ transcript }}”</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ draftRows }}" as="r" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:12px;background:#fff;border:1px solid rgba(31,28,25,.08);border-radius:14px;padding:13px 14px">
+              <div style="flex:1;font-size:14px">{{ r.label }}</div>
+              <sc-if value="{{ r.isSide }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:6px">
+                  <div onClick="{{ r.pickLeft }}" style="padding:7px 15px;border-radius:10px;font-size:13px;cursor:pointer;background:{{ r.leftBg }};color:{{ r.leftFg }}">Left</div>
+                  <div onClick="{{ r.pickRight }}" style="padding:7px 15px;border-radius:10px;font-size:13px;cursor:pointer;background:{{ r.rightBg }};color:{{ r.rightFg }}">Right</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ r.isNum }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div onClick="{{ r.dec }}" style="width:28px;height:28px;border-radius:28px;background:#F1EBE2;display:flex;align-items:center;justify-content:center;font-size:16px;color:#5C544C;cursor:pointer">−</div>
+                  <div style="min-width:62px;text-align:center;font-size:15px">{{ r.value }}</div>
+                  <div onClick="{{ r.inc }}" style="width:28px;height:28px;border-radius:28px;background:#F1EBE2;display:flex;align-items:center;justify-content:center;font-size:16px;color:#5C544C;cursor:pointer">+</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ r.isBool }}" hint-placeholder-val="{{ false }}">
+                <div onClick="{{ r.toggle }}" style="width:58px;height:31px;border-radius:31px;background:{{ r.trackBg }};position:relative;cursor:pointer;transition:background .18s">
+                  <div style="position:absolute;top:3px;left:{{ r.knobLeft }};width:25px;height:25px;border-radius:25px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .18s"></div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <div onClick="{{ cancelVoice }}" style="flex:1;text-align:center;padding:15px 0;border-radius:15px;border:1px solid rgba(31,28,25,.14);font-size:14.5px;cursor:pointer;color:#5C544C">Discard</div>
+          <div onClick="{{ save }}" style="flex:2;text-align:center;padding:15px 0;border-radius:15px;background:#1F1C19;color:#FBF7F1;font-size:14.5px;cursor:pointer" style-hover="background:#3A342E">Save entry</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:22px;right:22px;bottom:140px;background:#1F1C19;color:#F5EFE7;border-radius:15px;padding:14px 18px;font-size:13.5px;z-index:90;animation:rise .24s ease-out">{{ toast }}</div>
+  </sc-if>
+
+</div>
+</x-import>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:800,&quot;height&quot;:990}}">
+const FEED = '#C0562C', NAPPY = '#4C6B57', PUMP = '#6B5B8A';
+
+class Component extends DCLogic {
+  state = {
+    screen: 'home', voice: 'idle', transcript: '', toast: '',
+    reminderMins: 0,
+    tLeft: 0, tRight: 0, tActive: null, tStart: null,
+    draft: null,
+    entries: [
+      { id: 3, kind: 'nappy', time: '13:34', ago: 38, pee: true, poo: true },
+      { id: 5, kind: 'pump', time: '12:50', ago: 82, pumpLeft: 70, pumpRight: 55 },
+      { id: 4, kind: 'feed', time: '12:30', ago: 102, left: 11, right: 7, ml: 30, startSide: 'right' },
+      { id: 2, kind: 'feed', time: '09:45', ago: 267, left: 14, right: 6, ml: 0, startSide: 'left' },
+      { id: 1, kind: 'nappy', time: '09:20', ago: 292, pee: true, poo: false },
+      { id: 0, kind: 'feed', time: '06:55', ago: 437, left: 9, right: 12, ml: 50, startSide: 'right' },
+    ],
+  };
+
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._t2); clearInterval(this._iv); clearInterval(this._tick); }
+
+  timerTick() {
+    clearInterval(this._tick);
+    this._tick = setInterval(() => {
+      const a = this.state.tActive;
+      if (!a) { clearInterval(this._tick); return; }
+      this.setState(s => ({ [a === 'left' ? 'tLeft' : 'tRight']: (a === 'left' ? s.tLeft : s.tRight) + 1 }));
+    }, 1000);
+  }
+  clock(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+
+  tapSide = (side) => {
+    this.setState(s => ({
+      tActive: s.tActive === side ? null : side,
+      tStart: s.tStart || side,
+    }));
+    this.timerTick();
+  };
+  resetTimer = () => { clearInterval(this._tick); this.setState({ tLeft: 0, tRight: 0, tActive: null, tStart: null }); };
+  finishTimer = () => {
+    clearInterval(this._tick);
+    const s = this.state;
+    this.setState({
+      tActive: null, voice: 'draft', transcript: 'Timed on the breast — ' + this.clock(s.tLeft) + ' left, ' + this.clock(s.tRight) + ' right',
+      draft: { kind: 'feed', left: Math.round(s.tLeft / 60), right: Math.round(s.tRight / 60), ml: 0, remind: 0, startSide: s.tStart || 'left' },
+      tLeft: 0, tRight: 0, tStart: null,
+    });
+  };
+
+  sides(e) {
+    const both = e.left > 0 && e.right > 0;
+    const start = e.startSide || (e.left > 0 ? 'left' : 'right');
+    const other = start === 'left' ? 'right' : 'left';
+    const only = e.left > 0 ? 'left' : e.right > 0 ? 'right' : null;
+    return { start: both ? start : only, finish: both ? other : only };
+  }
+  cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : '—'; }
+
+  ago(m) { return m < 1 ? 'just now' : m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; }
+
+  listen(kind) {
+    clearTimeout(this._t);
+    const text = kind === 'feed'
+      ? 'This is a full feed. Started on left boob for ten minutes and switched to right for eight, forty mls top-up, remind me in three hours'
+      : kind === 'pump'
+      ? 'This is a breast pump. Eighty mls from the left boob and sixty from the right'
+      : 'This is just a nappy change. One more nappy with pee and no poo';
+    this.setState({ screen: 'home', voice: 'listening', transcript: '', toast: '' });
+    const DUR = 1500, start = Date.now();
+    clearInterval(this._iv);
+    this._iv = setInterval(() => {
+      const p = Math.min(1, (Date.now() - start) / DUR);
+      this.setState({ transcript: text.slice(0, Math.round(p * text.length)) });
+      if (p >= 1) clearInterval(this._iv);
+    }, 45);
+    this._t = setTimeout(() => {
+      clearInterval(this._iv);
+      this.setState({
+        transcript: text, voice: 'draft',
+        draft: kind === 'feed'
+          ? { kind: 'feed', left: 10, right: 8, ml: 40, remind: 180, startSide: 'left' }
+          : kind === 'pump'
+          ? { kind: 'pump', pumpLeft: 80, pumpRight: 60 }
+          : { kind: 'nappy', pee: true, poo: false },
+      });
+    }, DUR + 500);
+  }
+
+  adjust(key, delta, min, max) {
+    this.setState(s => {
+      const d = { ...s.draft };
+      d[key] = Math.min(max, Math.max(min, (d[key] || 0) + delta));
+      return { draft: d };
+    });
+  }
+  toggle(key) { this.setState(s => ({ draft: { ...s.draft, [key]: !s.draft[key] } })); }
+
+  save = () => {
+    clearTimeout(this._t2);
+    this.setState(s => {
+      const d = s.draft, now = new Date();
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const base = { id: Date.now(), time, ago: 0 };
+      const e = d.kind === 'feed'
+        ? { ...base, kind: 'feed', left: d.left, right: d.right, ml: d.ml, remind: d.remind, startSide: d.startSide }
+        : d.kind === 'pump'
+        ? { ...base, kind: 'pump', pumpLeft: d.pumpLeft, pumpRight: d.pumpRight }
+        : { ...base, kind: 'nappy', pee: d.pee, poo: d.poo };
+      return {
+        entries: [e, ...s.entries], voice: 'idle', draft: null,
+        reminderMins: d.kind === 'feed' ? d.remind : s.reminderMins,
+        toast: d.kind === 'feed' ? 'Full feed logged at ' + time + (d.remind ? ' · alert set' : '')
+          : d.kind === 'pump' ? 'Pump logged at ' + time + ' · ' + (d.pumpLeft + d.pumpRight) + 'ml'
+          : 'Nappy logged at ' + time + ' · counter updated',
+      };
+    });
+    this._t2 = setTimeout(() => this.setState({ toast: '' }), 3200);
+  };
+
+  rows() {
+    const d = this.state.draft;
+    if (!d) return [];
+    const num = (key, label, unit, step, min, max) => ({
+      key, label, isNum: true, isBool: false, isSide: false, value: d[key] + unit,
+      dec: () => this.adjust(key, -step, min, max), inc: () => this.adjust(key, step, min, max),
+    });
+    const bool = (key, label) => ({
+      key, label, isNum: false, isBool: true, isSide: false,
+      trackBg: d[key] ? NAPPY : '#DED6CA', knobLeft: d[key] ? '30px' : '3px',
+      toggle: () => this.toggle(key),
+    });
+    if (d.kind === 'feed') return [
+      { key: 'startSide', label: 'Started on', isNum: false, isBool: false, isSide: true,
+        leftBg: d.startSide === 'left' ? '#1F1C19' : '#F1EBE2', leftFg: d.startSide === 'left' ? '#FBF7F1' : '#8A8078',
+        rightBg: d.startSide === 'right' ? '#1F1C19' : '#F1EBE2', rightFg: d.startSide === 'right' ? '#FBF7F1' : '#8A8078',
+        pickLeft: () => this.setState(s => ({ draft: { ...s.draft, startSide: 'left' } })),
+        pickRight: () => this.setState(s => ({ draft: { ...s.draft, startSide: 'right' } })) },
+      num('left', 'Left breast', ' min', 1, 0, 60),
+      num('right', 'Right breast', ' min', 1, 0, 60),
+      num('ml', 'Top-up', ' ml', 5, 0, 250),
+      { key: 'remind', label: 'Top-up alert', isNum: true, isBool: false, isSide: false,
+        value: d.remind ? this.ago(d.remind) : 'off',
+        dec: () => this.adjust('remind', -30, 0, 480), inc: () => this.adjust('remind', 30, 0, 480) },
+    ];
+    if (d.kind === 'pump') return [
+      num('pumpLeft', 'Pumped — left', ' ml', 10, 0, 400),
+      num('pumpRight', 'Pumped — right', ' ml', 10, 0, 400),
+    ];
+    return [bool('pee', 'Pee'), bool('poo', 'Poo')];
+  }
+
+  csvRows() {
+    const d = new Date().toLocaleDateString('en-GB');
+    return [...this.state.entries].sort((a, b) => a.ago - b.ago).map(e => ({
+      date: d, time: e.time,
+      pee: e.kind === 'nappy' ? (e.pee ? 'yes' : 'no') : '',
+      poo: e.kind === 'nappy' ? (e.poo ? 'yes' : 'no') : '',
+      type: e.kind === 'feed' ? 'Full feed' : e.kind === 'pump' ? 'Breast pump' : 'Nappy change',
+      pumpLeft: e.kind === 'pump' ? String(e.pumpLeft) : '',
+      pumpRight: e.kind === 'pump' ? String(e.pumpRight) : '',
+      startedOn: e.kind === 'feed' ? this.cap(this.sides(e).start) : '',
+      finishedOn: e.kind === 'feed' ? this.cap(this.sides(e).finish) : '',
+      left: e.kind === 'feed' ? String(e.left) : '',
+      right: e.kind === 'feed' ? String(e.right) : '',
+      ml: e.kind === 'feed' ? String(e.ml || 0) : '',
+      alert: e.kind === 'feed' && e.remind ? this.ago(e.remind) : '',
+    }));
+  }
+
+  exportCsv = () => {
+    const head = ['Date', 'Time', 'Type', 'Nappy pee', 'Nappy poo', 'Started on', 'Left breast (min)', 'Right breast (min)', 'Finished on', 'Top-up (ml)', 'Pumped left (ml)', 'Pumped right (ml)', 'Top-up alert'];
+    const body = this.csvRows().map(r => [r.date, r.time, r.type, r.pee, r.poo, r.startedOn, r.left, r.right, r.finishedOn, r.ml, r.pumpLeft, r.pumpRight, r.alert]);
+    const csv = [head, ...body].map(r => r.join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'baby-log.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    clearTimeout(this._t2);
+    this.setState({ toast: 'baby-log.csv exported · ' + body.length + ' entries' });
+    this._t2 = setTimeout(() => this.setState({ toast: '' }), 3200);
+  };
+
+  renderVals() {
+    const s = this.state;
+    const ordered = [...s.entries].sort((a, b) => a.ago - b.ago);
+    const feeds = ordered.filter(e => e.kind === 'feed');
+    const nappies = ordered.filter(e => e.kind === 'nappy');
+    const pumps = ordered.filter(e => e.kind === 'pump');
+    const pumpMl = pumps.reduce((a, e) => a + e.pumpLeft + e.pumpRight, 0);
+    const lastFeed = feeds[0], lastNappy = nappies[0];
+    const pee = nappies.filter(n => n.pee).length, poo = nappies.filter(n => n.poo).length;
+    const tab = (n) => s.screen === n;
+    const dec = (e) => e.kind === 'feed'
+      ? { title: 'Full feed · finished ' + this.sides(e).finish, detail: e.left + 'm left · ' + e.right + 'm right' + (e.ml ? ' · ' + e.ml + 'ml top-up' : ''), dot: FEED, time: e.time }
+      : e.kind === 'pump'
+      ? { title: 'Breast pump', detail: e.pumpLeft + 'ml left · ' + e.pumpRight + 'ml right · ' + (e.pumpLeft + e.pumpRight) + 'ml total', dot: PUMP, time: e.time }
+      : { title: 'Nappy change', detail: [e.pee ? 'pee' : null, e.poo ? 'poo' : null].filter(Boolean).join(' + ') || 'dry', dot: NAPPY, time: e.time };
+    const week = [
+      { day: 'Mon', feeds: 8, nappies: 7 }, { day: 'Tue', feeds: 9, nappies: 6 },
+      { day: 'Wed', feeds: 7, nappies: 8 }, { day: 'Thu', feeds: 10, nappies: 7 },
+      { day: 'Fri', feeds: 8, nappies: 5 }, { day: 'Sat', feeds: 9, nappies: 9 },
+      { day: 'Sun', feeds: feeds.length, nappies: nappies.length },
+    ].map(d => ({ ...d, feedH: Math.round(d.feeds / 10 * 92) + 'px', nappyH: Math.round(d.nappies / 10 * 72) + 'px',
+      feedFill: d.day === 'Sun' ? FEED : '#EFD9CB', nappyFill: d.day === 'Sun' ? NAPPY : '#D8E0D6' }));
+
+    return {
+      tLeftClock: this.clock(s.tLeft), tRightClock: this.clock(s.tRight),
+      tTotalClock: this.clock(s.tLeft + s.tRight),
+      timerRunning: !!s.tActive, timerUsed: s.tLeft + s.tRight > 0,
+      leftLabel: s.tActive === 'left' ? 'Pause' : s.tLeft > 0 ? 'Resume' : 'Start',
+      rightLabel: s.tActive === 'right' ? 'Pause' : s.tRight > 0 ? 'Resume' : 'Start',
+      leftBorder: s.tActive === 'left' ? '#C0562C' : 'rgba(31,28,25,.1)',
+      rightBorder: s.tActive === 'right' ? '#C0562C' : 'rgba(31,28,25,.1)',
+      leftBg: s.tActive === 'left' ? '#FAF2ED' : '#fff',
+      rightBg: s.tActive === 'right' ? '#FAF2ED' : '#fff',
+      tapLeft: () => this.tapSide('left'), tapRight: () => this.tapSide('right'),
+      resetTimer: this.resetTimer, finishTimer: this.finishTimer,
+      isHome: tab('home'), isDay: tab('day'), isWeek: tab('week'), isLog: tab('log'),
+      logCount: s.entries.length, exportCsv: this.exportCsv,
+      logRows: this.csvRows().map(r => ({
+        ...r,
+        pee: r.pee === 'yes' ? '✓' : r.pee === 'no' ? '–' : '',
+        poo: r.poo === 'yes' ? '✓' : r.poo === 'no' ? '–' : '',
+        left: r.left ? r.left + 'm' : '—', right: r.right ? r.right + 'm' : '—',
+        ml: r.ml && r.ml !== '0' ? r.ml + 'ml' : '—',
+        alert: r.alert || '—', startedOn: r.startedOn || '—', finishedOn: r.finishedOn || '—',
+        pumpLeft: r.pumpLeft ? r.pumpLeft + 'ml' : '—', pumpRight: r.pumpRight ? r.pumpRight + 'ml' : '—',
+        typeColor: r.type === 'Full feed' ? FEED : r.type === 'Breast pump' ? PUMP : NAPPY,
+        peeColor: r.pee === 'yes' ? NAPPY : '#C2BBB2',
+        pooColor: r.poo === 'yes' ? NAPPY : '#C2BBB2',
+        alertColor: r.alert ? FEED : '#C2BBB2',
+      })),
+      isListening: s.voice === 'listening', isDraft: s.voice === 'draft',
+      transcript: s.transcript || 'Listening…', toast: s.toast,
+      todayLabel: new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }),
+      stampLabel: 'stamped ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      sinceFeed: lastFeed ? this.ago(lastFeed.ago) : '—',
+      finishedOn: lastFeed ? this.cap(this.sides(lastFeed).finish) : '—',
+      startedOn: lastFeed ? this.cap(this.sides(lastFeed).start) : '—',
+      sinceNappy: lastNappy ? this.ago(lastNappy.ago) : '—',
+      lastFeedDetail: lastFeed ? lastFeed.left + 'm left · ' + lastFeed.right + 'm right' + (lastFeed.ml ? ' · ' + lastFeed.ml + 'ml' : '') + ' at ' + lastFeed.time : '',
+      nappyCountLine: nappies.length + ' today', peeCount: pee, pooCount: poo,
+      nappySplitLine: pee + ' pee · ' + poo + ' poo',
+      hasReminder: s.reminderMins > 0, reminderIn: this.ago(s.reminderMins),
+      clearReminder: () => this.setState({ reminderMins: 0 }),
+      recent: ordered.slice(0, 3).map(dec),
+      timeline: ordered.map(dec),
+      tFeeds: feeds.length,
+      tMl: feeds.reduce((a, e) => a + (e.ml || 0), 0),
+      tMin: feeds.reduce((a, e) => a + e.left + e.right, 0),
+      tSides: feeds.reduce((a, e) => a + e.left, 0) + ' left · ' + feeds.reduce((a, e) => a + e.right, 0) + ' right',
+      tNappies: nappies.length, tPumps: pumps.length, tPumpMl: pumpMl,
+      tPumpSides: pumps.reduce((a, e) => a + e.pumpLeft, 0) + ' left · ' + pumps.reduce((a, e) => a + e.pumpRight, 0) + ' right',
+      week, avgFeeds: (week.reduce((a, d) => a + d.feeds, 0) / 7).toFixed(1),
+      avgNappies: (week.reduce((a, d) => a + d.nappies, 0) / 7).toFixed(1),
+      weekNote: 'Feeds cluster between 4am and 7am. Top-ups average ' + Math.round(feeds.reduce((a, e) => a + (e.ml || 0), 0) / Math.max(1, feeds.length)) + 'ml when used.',
+      draftTitle: !s.draft ? '' : s.draft.kind === 'feed' ? 'Full feed' : s.draft.kind === 'pump' ? 'Breast pump' : 'Nappy change',
+      draftRows: this.rows(),
+      draftColor: !s.draft ? FEED : s.draft.kind === 'feed' ? FEED : s.draft.kind === 'pump' ? PUMP : NAPPY,
+      startVoice: () => this.listen('feed'),
+      tryFeed: () => this.listen('feed'),
+      tryNappy: () => this.listen('nappy'),
+      tryPump: () => this.listen('pump'),
+      cancelVoice: () => { clearTimeout(this._t); clearInterval(this._iv); this.setState({ voice: 'idle', draft: null, transcript: '' }); },
+      save: this.save,
+      goHome: () => this.setState({ screen: 'home' }), goDay: () => this.setState({ screen: 'day' }), goWeek: () => this.setState({ screen: 'week' }),
+      homeColor: tab('home') ? '#1F1C19' : '#A8A099', homeBg: tab('home') ? '#F1EBE2' : 'transparent',
+      dayColor: tab('day') ? '#1F1C19' : '#A8A099', dayBg: tab('day') ? '#F1EBE2' : 'transparent',
+      weekColor: tab('week') ? '#1F1C19' : '#A8A099', weekBg: tab('week') ? '#F1EBE2' : 'transparent',
+      goLog: () => this.setState({ screen: 'log' }),
+      logColor: tab('log') ? '#1F1C19' : '#A8A099', logBg: tab('log') ? '#F1EBE2' : 'transparent',
+    };
+  }
+}
+</script>
+</body>
+</html>
